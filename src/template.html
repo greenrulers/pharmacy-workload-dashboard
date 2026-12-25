@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>內湖門診藥局工作量儀表板</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@@CSS@@</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">跳到內容</a>
+<div class="wrap">
+<header>
+  <div><h1>內湖門診藥局工作量儀表板</h1><div class="sub" id="subtitle">資料載入中…</div></div>
+  <div class="spacer"></div>
+  <button class="btn" id="printBtn" type="button" title="把目前分頁印成白底報告，或存成 PDF">列印／存 PDF</button>
+  <button class="btn" id="themeBtn" type="button">淺色</button>
+</header>
+<nav class="tabs" role="tablist" id="tabs" aria-label="分頁">
+  <button role="tab" id="t-overview" aria-controls="p-overview" data-tab="overview" aria-selected="true">今天與總覽</button>
+  <button role="tab" id="t-forecast" aria-controls="p-forecast" data-tab="forecast">哪天會忙</button>
+  <button role="tab" id="t-staff" aria-controls="p-staff" data-tab="staff">人力試算</button>
+  <button role="tab" id="t-explore" aria-controls="p-explore" data-tab="explore">查歷史數據</button>
+  <button role="tab" id="t-findings" aria-controls="p-findings" data-tab="findings">其他發現</button>
+  <button role="tab" id="t-about" aria-controls="p-about" data-tab="about">名詞與資料說明</button>
+</nav>
+<main id="main" tabindex="-1">
+<section class="panel active" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+  <div class="hero" id="hero"></div>
+  <div class="grid">
+    <div class="card span12"><h3>接下來兩週<small>點日期看各小時</small></h3><div class="strip" id="ov-strip"></div><p class="note"><button type="button" class="term" data-term="忙碌程度">忙碌程度</button>是跟平常的同星期比：週一本來就多，所以張數最多的週一也可能是「一般」。</p></div>
+    <div class="card span12"><h3>目前要注意的事</h3><div class="cards3" id="ov-alerts"></div></div>
+  </div>
+  <h2 class="sec">今年表現</h2>
+  <div class="kpis" id="ov-kpis"></div>
+  <div class="grid">
+    <div class="card span12"><h3>每月平日候藥與調劑時間<small>分鐘，<button type="button" class="term" data-term="正常開診日">正常開診日</button></small></h3><div class="legend" id="ov-l1"></div><div class="chart" id="ov-c1"></div></div>
+    <div class="card span6"><h3>每月平日領藥單數<small>張／日</small></h3><div class="legend" id="ov-l2"></div><div class="chart" id="ov-c2"></div></div>
+    <div class="card span6"><h3>一天之中哪個時段等最久<small>2026 年平日</small></h3><div class="legend" id="ov-l3"></div><div class="chart" id="ov-c3"></div><div class="legend" id="ov-l3b"></div><div class="chart" id="ov-c3b"></div><p class="note">等最久的是各波開診的第一小時（8、13、18 時），不是張數最多的時段（9–10、14 時）。</p></div>
+  </div>
+</section>
+
+<section class="panel" id="p-forecast" role="tabpanel" aria-labelledby="t-forecast">
+  <div class="kpis" id="fc-kpis"></div>
+  <div class="grid">
+    <div class="card span5 stick" id="fc-day">
+      <div class="daynav"><button class="btn" id="fc-prev" type="button" aria-label="前一天">‹ 前一天</button><input type="date" id="fc-date" aria-label="選擇日期"><button class="btn" id="fc-next" type="button" aria-label="後一天">後一天 ›</button></div>
+      <h3 id="fc-dayt" aria-live="polite">單日預估</h3><div id="fc-daysum"></div><div class="legend" id="fc-l2"></div><div class="chart" id="fc-c2"></div>
+      <details><summary>各小時數字</summary><div id="fc-dayd"></div></details></div>
+    <div class="card span7"><h3>逐日預測<small>點日期看各小時</small></h3>
+      <div class="chips" id="fc-months" role="group" aria-label="篩選月份"></div>
+      <div class="tbwrap first2" id="fc-tb" tabindex="0" role="region" aria-label="逐日預測表，可捲動"></div>
+      <p class="note">不懂欄位？<button type="button" class="term" data-term="忙碌程度">忙碌程度</button><button type="button" class="term" data-term="PR">PR</button><button type="button" class="term" data-term="八成機會落在">八成機會落在</button><button type="button" class="term" data-term="每人張數">每人張數</button></p></div>
+    <div class="card span7"><h3>每週預估處方量<small>平日合計（張），柱上文字＝當週最忙等級</small></h3><div class="legend" id="fc-l1"></div><div class="chart" id="fc-c1"></div></div>
+    <div class="card span5"><h3>假日與休診怎麼估</h3><div id="fc-cal"></div></div>
+    <details class="card span12" id="fc-adv"><summary>進階：預測怎麼算、準不準、連假影響</summary>
+      <div class="grid">
+        <div class="span6"><h3>忙的日子 4、8、12 週後會再忙一次</h3><div class="chart" id="fc-c3"></div><p class="note">28、56、84 天的相關程度明顯高於其他間隔：慢性病連續處方箋 28 天領一次、84 天回診一次。（已去除星期、月份與趨勢的影響）</p></div>
+        <div class="span6"><h3>模型怎麼算</h3><div id="fc-model"></div></div>
+        <div class="span12"><h3>各星期幾要多少張才算忙<small>2026 年正常開診日</small></h3><div id="fc-pr"></div></div>
+        <div class="span12"><h3>連假與補假的實際影響</h3><div id="fc-hol"></div></div>
+      </div></details>
+  </div>
+</section>
+
+<section class="panel" id="p-staff" role="tabpanel" aria-labelledby="t-staff">
+  <div class="kpis" id="st-kpis"></div>
+  <div class="grid">
+    <div class="card span12"><h3>試算：多加幾個人，候藥會快多少？</h3>
+      <div class="flex"><button class="btn primary" id="st-preset" type="button">套用建議方案</button><button class="btn" id="st-clear" type="button">全部清除</button><button class="btn" id="st-share" type="button">複製試算連結</button></div>
+      <p class="note" id="st-total" aria-live="polite"></p>
+      <div class="tbwrap first2" id="st-plan" tabindex="0" role="region" aria-label="加派人力試算表，可捲動"></div>
+      <p class="note">用 2026 年各時段「張數增減對候藥的影響」推估，沒有計入開診瞬間湧入的排隊，屬保守估計。</p></div>
+    <div class="card span12"><h3>建議的人力調整與工作時段</h3><div class="cards3" id="st-rec"></div></div>
+    <div class="card span6"><h3>平日各時段<small>2026 年正常開診日</small></h3><div id="st-wd"></div></div>
+    <div class="card span6"><h3>週六各時段<small>2026 年正常開診日</small></h3><div id="st-sat"></div></div>
+    <div class="card span12"><h3>哪一天的哪個小時最吃緊<small><button type="button" class="term" data-term="每人張數">每人每小時張數</button>；平日班表每天相同</small></h3><div id="st-heat"></div><p class="note" id="st-heat-note"></p></div>
+    <div class="card span6"><h3>9 月起候藥與調劑時間同步拉長，12 月仍未回落</h3><div class="legend" id="st-l5"></div><div class="chart" id="st-c5"></div><p class="note" id="st-n5"></p></div>
+    <div class="card span6"><h3>現行支援機制</h3><div id="st-prn"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="p-explore" role="tabpanel" aria-labelledby="t-explore">
+  <div class="card"><h3>想知道什麼？<small>點一個問題直接看</small></h3><div class="chips" id="ex-ask"></div>
+    <div class="flex main-sel"><label>看什麼 <select id="ex-metric"><option value="wait">候藥時間（分）</option><option value="disp">調劑時間（分）</option><option value="n">領藥單數（張／日）</option><option value="bags">藥袋筆數（筆／日）</option><option value="bpp">每張藥袋筆數</option></select></label><button class="btn" id="ex-reset" type="button">恢復預設</button><button class="btn" id="ex-share" type="button">複製連結</button></div>
+    <p class="now">目前條件：<b id="ex-sum" aria-live="polite"></b></p>
+    <details id="ex-filter"><summary>自己選條件（年度、領藥號、星期、時段…）</summary><p class="note">點一個＝只看這個；再點其他的可以加進來。</p><div class="ctl" id="ex-ctl"></div></details>
+  </div>
+  <div class="grid">
+    <div class="card span12"><div class="hd"><h3 id="ex-t1">趨勢</h3><label>每 <select id="ex-gran"><option value="month">月</option><option value="week">週</option><option value="day">日</option></select> 一點</label><label>分成幾條線 <select id="ex-g1"><option value="none">不分</option><option value="year">依年度（同期比較）</option><option value="cls">依領藥號</option><option value="dow">依星期</option></select></label></div><div class="legend" id="ex-l1"></div><div class="chart" id="ex-c1"></div><p class="note" id="ex-n1"></p></div>
+    <div class="card span6"><div class="hd"><h3 id="ex-t2">比較</h3><label>比較 <select id="ex-x2"><option value="hour">各時段</option><option value="dow">各星期</option><option value="month">各月份</option><option value="wom">月初到月底</option></select></label><label>分成 <select id="ex-g2"><option value="year">年度</option><option value="none">不分</option><option value="cls">領藥號</option><option value="dow">星期</option></select></label></div><div class="legend" id="ex-l2"></div><div class="chart" id="ex-c2"></div></div>
+    <div class="card span6"><h3 id="ex-t3">星期 × 時段</h3><div id="ex-heat"></div></div>
+    <div class="card span12"><div class="hd"><h3>趨勢圖的數字</h3><button class="btn" id="ex-copy" type="button">複製到 Excel</button></div><div class="tbwrap" id="ex-tb" tabindex="0" role="region" aria-label="趨勢圖數值表，可捲動"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="p-findings" role="tabpanel" aria-labelledby="t-findings"><div class="grid" id="fd-grid"></div></section>
+
+<section class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about"><div class="grid"><div class="card span12" id="about-terms"></div><div class="card span12" id="about-card"></div></div></section>
+</main>
+<noscript><p class="alert">這個網頁需要開啟 JavaScript 才能顯示。</p></noscript>
+</div>
+<div id="tip" role="tooltip"></div><div id="toast" role="status"></div><div id="live" class="vh" aria-live="polite"></div>
+@@DATA@@
+<script>@@JS@@</script>
+</body>
+</html>
